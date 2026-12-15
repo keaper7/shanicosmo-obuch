@@ -1,427 +1,430 @@
-/* ==========================================================================
-   SHANICOSMO — ИНТЕРАКТИВ (V2)
-   --------------------------------------------------------------------------
-   1.  Настройки и утилиты
-   2.  Прелоадер
-   3.  Разбивка заголовков на слова
-   4.  Появление при скролле (+ каскад)
-   5.  Хидер
-   6.  Прогресс скролла и кнопка «наверх»
-   7.  Параллакс
-   8.  Мобильное меню
-   9.  Счётчики
-   10. Магнитные кнопки
-   11. Таймлайн с заливкой
-   12. Единый скролл-цикл
-   13. Аура курсора
-   14. Аккордеоны
-   ========================================================================== */
+'use strict';
 
-(function () {
-    'use strict';
+// Открытое меню не перекрывает страницу после перехода или смены ориентации.
+const toggle = document.querySelector('.menu-toggle');
+const menu = document.querySelector('#menu');
+const header = document.querySelector('header');
+toggle.hidden = false;
 
-    /* ======================================================================
-       1. НАСТРОЙКИ И УТИЛИТЫ
-       ====================================================================== */
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const finePointer = window.matchMedia('(pointer: fine)').matches;
-
-    const clamp = (v, min, max) => Math.min(Math.max(v, min), max);
-    const $ = (sel, root = document) => root.querySelector(sel);
-    const $$ = (sel, root = document) => Array.prototype.slice.call(root.querySelectorAll(sel));
-
-    // страница всегда открывается сверху
-    if ('scrollRestoration' in history) {
-        history.scrollRestoration = 'manual';
-    }
-    window.addEventListener('beforeunload', () => window.scrollTo(0, 0));
-
-    /* ======================================================================
-       2. ПРЕЛОАДЕР
-       ====================================================================== */
-    const preloader = $('#preloader');
-    const MIN_PRELOAD = reduceMotion ? 0 : 700;
-    const startedAt = Date.now();
-    let introDone = false;
-
-    function finishIntro() {
-        if (introDone) return;
-        introDone = true;
-        document.body.classList.add('is-ready');
-        if (!preloader) return;
-        preloader.classList.add('is-done');
-        setTimeout(() => preloader.remove(), 800);
-    }
-
-    function scheduleIntro() {
-        const waited = Date.now() - startedAt;
-        setTimeout(finishIntro, Math.max(MIN_PRELOAD - waited, 0));
-    }
-
-    window.addEventListener('load', scheduleIntro);
-    // подстраховка: не держим прелоадер дольше 2.5 с, даже если ресурс зависнет
-    setTimeout(finishIntro, 2500);
-
-    // Предохранитель: если что-то упадёт, контент всё равно должен стать видимым,
-    // иначе посетитель увидит пустую страницу вместо сайта.
-    function revealEverything() {
-        $$('[data-reveal], [data-split]').forEach((el) => {
-            el.classList.add('is-in');
-            if (el.hasAttribute('data-split')) el.classList.add('is-split-in');
-        });
-        $$('[data-reveal-stagger]').forEach((el) => el.classList.add('is-ready'));
-        finishIntro();
-    }
-    window.addEventListener('error', revealEverything);
-
-    /* ======================================================================
-       3. РАЗБИВКА ЗАГОЛОВКОВ НА СЛОВА
-       Обходим только текстовые узлы, поэтому <br> и <span> сохраняются.
-       ====================================================================== */
-    let wordIndex = 0;
-
-    function splitNode(node) {
-        Array.prototype.slice.call(node.childNodes).forEach((child) => {
-            if (child.nodeType === Node.TEXT_NODE) {
-                const words = child.textContent.split(/(\s+)/);
-                if (!words.length) return;
-                const frag = document.createDocumentFragment();
-                words.forEach((chunk) => {
-                    if (!chunk) return;
-                    if (/^\s+$/.test(chunk)) {
-                        frag.appendChild(document.createTextNode(' '));
-                        return;
-                    }
-                    const outer = document.createElement('span');
-                    outer.className = 'w';
-                    const inner = document.createElement('span');
-                    inner.className = 'w-in';
-                    inner.textContent = chunk;
-                    inner.style.setProperty('--i', wordIndex++);
-                    outer.appendChild(inner);
-                    frag.appendChild(outer);
-                });
-                child.parentNode.replaceChild(frag, child);
-            } else if (child.nodeType === Node.ELEMENT_NODE && child.tagName !== 'BR') {
-                splitNode(child);
-            }
-        });
-    }
-
-    const splitTargets = $$('[data-split]');
-    splitTargets.forEach((el) => {
-        wordIndex = 0;
-        splitNode(el);
-    });
-
-    /* ======================================================================
-       4. ПОЯВЛЕНИЕ ПРИ СКРОЛЛЕ (+ КАСКАД)
-       ====================================================================== */
-    // раскладываем задержки по детям каскадных контейнеров
-    $$('[data-reveal-stagger]').forEach((parent) => {
-        const variant = parent.getAttribute('data-reveal-stagger') || 'up';
-        let i = 0;
-        Array.prototype.slice.call(parent.children).forEach((child) => {
-            if (child.hasAttribute('data-reveal')) return;
-            child.setAttribute('data-reveal', variant);
-            child.style.setProperty('--rd', (i * 0.09).toFixed(2) + 's');
-            i += 1;
-        });
-        parent.classList.add('is-ready');
-    });
-
-    // индивидуальные задержки
-    $$('[data-reveal-delay]').forEach((el) => {
-        el.style.setProperty('--rd', parseFloat(el.getAttribute('data-reveal-delay')) + 's');
-    });
-
-    const revealTargets = $$('[data-reveal], [data-split]');
-
-    if (!('IntersectionObserver' in window) || reduceMotion) {
-        revealTargets.forEach((el) => {
-            el.classList.add('is-in');
-            if (el.hasAttribute('data-split')) el.classList.add('is-split-in');
-        });
-    } else {
-        const revealObserver = new IntersectionObserver((entries) => {
-            entries.forEach((entry) => {
-                if (!entry.isIntersecting) return;
-                const el = entry.target;
-                el.classList.add('is-in');
-                if (el.hasAttribute('data-split')) el.classList.add('is-split-in');
-                revealObserver.unobserve(el);
-            });
-        }, { rootMargin: '0px 0px -12% 0px', threshold: 0.08 });
-
-        revealTargets.forEach((el) => revealObserver.observe(el));
-    }
-
-    /* ======================================================================
-       5. ХИДЕР
-       ====================================================================== */
-    const header = $('.header');
-    let lastScroll = window.pageYOffset;
-
-    function updateHeader(scrollY) {
-        if (!header) return;
-        header.classList.toggle('is-scrolled', scrollY > 40);
-
-        const menuOpen = nav && nav.classList.contains('open');
-        const goingDown = scrollY > lastScroll;
-        if (!menuOpen && goingDown && scrollY > 260) {
-            header.classList.add('is-hidden');
-        } else {
-            header.classList.remove('is-hidden');
+// На телефоне та же кнопка в шапке подхватывает запись при прокрутке.
+const mobile = matchMedia('(max-width: 920px)');
+const motionAllowed = matchMedia('(prefers-reduced-motion: no-preference)');
+const headerAction = header.querySelector('.btn');
+const primaryActions = document.querySelectorAll('.intro .btn, .trust .btn, .about .btn, .invitation .btn, .catalog .options .btn, #booking');
+let actionObserver;
+function observeBooking() {
+    actionObserver?.disconnect();
+    header.classList.remove('inline-booking', 'ready');
+    if (!mobile.matches || !('IntersectionObserver' in window)) return;
+    const visible = new Set();
+    actionObserver = new IntersectionObserver(entries => {
+        for (const entry of entries) {
+            if (entry.intersectionRatio >= .72) visible.add(entry.target);
+            else visible.delete(entry.target);
         }
-        lastScroll = scrollY;
+        header.classList.toggle('inline-booking', visible.size > 0);
+        if (!header.classList.contains('ready')) requestAnimationFrame(() => header.classList.add('ready'));
+    }, { rootMargin: '-' + header.offsetHeight + 'px 0px 0px', threshold: .72 });
+    primaryActions.forEach(link => actionObserver.observe(link));
+}
+observeBooking();
+mobile.addEventListener('change', observeBooking);
+
+function setMenu(open) {
+    menu.classList.toggle('open', open);
+    header.classList.toggle('menu-open', open);
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.setAttribute('aria-label', open ? 'Закрыть меню' : 'Открыть меню');
+}
+toggle.addEventListener('click', event => {
+    const open = !menu.classList.contains('open');
+    setMenu(open);
+    if (open && event.detail === 0) menu.querySelector('a').focus({ preventScroll: true });
+});
+document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && menu.classList.contains('open')) {
+        setMenu(false);
+        toggle.focus();
     }
+});
+document.addEventListener('click', event => {
+    if (menu.classList.contains('open') && !toggle.contains(event.target) &&
+        (!menu.contains(event.target) || event.target.closest('a'))) setMenu(false);
+});
+header.addEventListener('focusout', event => {
+    if (event.relatedTarget && !header.contains(event.relatedTarget)) setMenu(false);
+});
+mobile.addEventListener('change', () => setMenu(false));
+window.addEventListener('pagehide', () => setMenu(false));
+window.addEventListener('pageshow', () => setMenu(false));
 
-    /* ======================================================================
-       6. ПРОГРЕСС СКРОЛЛА И КНОПКА «НАВЕРХ»
-       ====================================================================== */
-    const progressBar = $('#scrollProgress');
-    const backToTop = $('#backToTop');
-    const bttBar = $('.btt-bar');
-    const RING = 126; // длина окружности r=20
+const topLink = document.querySelector('.to-top');
+let lastTop = 0;
+function updateTopLink() {
+    // Не перекрываем цены и кнопки, пока посетитель листает вниз.
+    const top = window.scrollY;
+    if (top < window.innerHeight * 1.15) topLink.hidden = true;
+    else if (!mobile.matches) topLink.hidden = false;
+    else if (Math.abs(top - lastTop) < 8) return;
+    else topLink.hidden = top > lastTop;
+    lastTop = top;
+}
+window.addEventListener('scroll', updateTopLink, { passive: true });
+updateTopLink();
 
-    function updateProgress(scrollY) {
-        const doc = document.documentElement;
-        const max = doc.scrollHeight - doc.clientHeight;
-        const ratio = max > 0 ? clamp(scrollY / max, 0, 1) : 0;
-
-        if (progressBar) progressBar.style.width = (ratio * 100).toFixed(2) + '%';
-        if (bttBar) bttBar.style.strokeDashoffset = (RING - RING * ratio).toFixed(1);
-        if (backToTop) backToTop.classList.toggle('visible', scrollY > 520);
+// Никакой автопрокрутки во время чтения отзыва.
+document.querySelectorAll('[data-carousel]').forEach(section => {
+    const slides = [...section.querySelectorAll('[data-slide]')];
+    const area = slides[0].parentElement;
+    const controls = section.querySelector('.controls');
+    const counter = controls.querySelector('b');
+    controls.style.setProperty('--count', slides.length);
+    let index = 0;
+    function show(step) {
+        index = (index + step + slides.length) % slides.length;
+        slides.forEach((slide, i) => { slide.hidden = i !== index; });
+        controls.style.setProperty('--current', index);
+        counter.textContent = String(index + 1);
     }
+    show(0);
+    controls.hidden = false;
+    controls.querySelector('[data-prev]').addEventListener('click', () => show(-1));
+    controls.querySelector('[data-next]').addEventListener('click', () => show(1));
+    controls.addEventListener('keydown', event => {
+        if (event.key === 'ArrowLeft') show(-1);
+        if (event.key === 'ArrowRight') show(1);
+    });
+    let start;
+    area.addEventListener('touchstart', event => {
+        start = event.touches.length === 1 ? event.touches[0] : null;
+    }, { passive: true });
+    area.addEventListener('touchcancel', () => { start = null; });
+    area.addEventListener('touchend', event => {
+        if (!start) return;
+        const dx = event.changedTouches[0].clientX - start.clientX;
+        const dy = event.changedTouches[0].clientY - start.clientY;
+        if (Math.abs(dx) > Math.max(50, Math.abs(dy) * 1.5)) show(dx < 0 ? 1 : -1);
+        start = null;
+    });
+});
 
-    if (backToTop) {
-        backToTop.addEventListener('click', () => {
-            window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
-        });
+// Список остаётся обычным details. Высоту измеряем только при нажатии на заголовок.
+const folds = new Map();
+function finishFolds() {
+    for (const [item, { animation, open }] of folds) {
+        animation.cancel();
+        item.open = open;
     }
+    folds.clear();
+}
+document.querySelectorAll('.catalog summary, .faq summary').forEach(summary => {
+    const item = summary.parentElement;
+    const body = summary.nextElementSibling;
+    summary.addEventListener('click', event => {
+        if (!motionAllowed.matches || !body.animate || event.defaultPrevented) return;
+        event.preventDefault();
+        const previous = folds.get(item);
+        const open = !(previous?.open ?? item.open);
+        const start = item.open ? body.getBoundingClientRect().height : 0;
+        previous?.animation.cancel();
+        item.open = true;
+        const end = open ? body.getBoundingClientRect().height : 0;
+        const animation = body.animate([
+            { height: start + 'px', overflow: 'clip' },
+            { height: end + 'px', overflow: 'clip' }
+        ], { duration: open ? 340 : 245, easing: 'cubic-bezier(.22,.7,.25,1)' });
+        folds.set(item, { animation, open });
+        animation.onfinish = () => {
+            if (folds.get(item)?.animation !== animation) return;
+            item.open = open;
+            folds.delete(item);
+        };
+    });
+});
+motionAllowed.addEventListener('change', finishFolds);
+window.addEventListener('pagehide', finishFolds);
 
-    /* ======================================================================
-       7. ПАРАЛЛАКС
-       ====================================================================== */
-    const parallaxItems = $$('[data-parallax]').map((el) => ({
-        el: el,
-        speed: parseFloat(el.getAttribute('data-parallax')) || 0.08
-    }));
+// В ссылках сохраняется только выбранная зона из прайса. Текст поиска остаётся на странице.
+const zones = new Map([
+    ['face', 'Лицо'], ['forehead', 'Лоб'], ['brows', 'Межбровье'], ['eyes', 'Вокруг глаз'],
+    ['nose', 'Нос'], ['lips', 'Губы'], ['chin', 'Подбородок'], ['neck', 'Шея'],
+    ['scalp', 'Кожа головы'], ['underarms', 'Подмышки'], ['palms', 'Ладони'], ['feet', 'Стопы']
+]);
 
-    function updateParallax() {
-        if (reduceMotion) return;
-        const vh = window.innerHeight;
-        parallaxItems.forEach((item) => {
-            const rect = item.el.getBoundingClientRect();
-            if (rect.bottom < -240 || rect.top > vh + 240) return;
-            const centerOffset = rect.top + rect.height / 2 - vh / 2;
-            item.el.style.setProperty('--py', (-centerOffset * item.speed).toFixed(2) + 'px');
-        });
+// В адресе передаём только известные ключи, без текста из строки поиска.
+const topics = new Map([
+    ['cleaning', { parent: 'aesthetics', title: 'Чистка лица' }],
+    ['peeling', { parent: 'aesthetics', title: 'Пилинги' }],
+    ['forehead', { parent: 'botulinum', title: 'Ботулинотерапия лба' }]
+]);
+
+// Список и диапазон цен берутся из одной и той же разметки.
+const catalog = document.querySelector('.catalog');
+if (catalog) {
+    const normalize = value => value.toLowerCase().replace(/ё/g, 'е')
+        .replace(/[^\p{L}\d]+/gu, ' ').trim();
+    const search = catalog.querySelector('.search');
+    const input = search.querySelector('input');
+    const clear = search.querySelector('button');
+    const status = catalog.querySelector('.results');
+    const suggestions = catalog.querySelector('.suggestions');
+    const picker = catalog.querySelector('.zone-picker');
+    const trigger = picker.querySelector('.zone-trigger');
+    const panel = picker.querySelector('#zones');
+    const resetZone = picker.querySelector('.zone-clear');
+    const resetSearch = catalog.querySelector('.reset-filters');
+    let zone = '';
+    for (const [id, label] of zones) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.dataset.zoneId = id;
+        button.textContent = label;
+        panel.append(button);
     }
-
-    /* ======================================================================
-       8. МОБИЛЬНОЕ МЕНЮ
-       ====================================================================== */
-    const nav = $('#mainNav');
-    const navToggle = $('#navToggle');
-    const navBackdrop = $('#navBackdrop');
-
-    function setNav(open) {
-        if (!nav) return;
-        nav.classList.toggle('open', open);
-        if (navToggle) {
-            navToggle.classList.toggle('active', open);
-            navToggle.setAttribute('aria-expanded', String(open));
+    function showZones(open) {
+        trigger.setAttribute('aria-expanded', String(open));
+        panel.hidden = !open;
+    }
+    function selectZone(id) {
+        zone = id;
+        trigger.querySelector('span').textContent = zones.get(zone) || 'Выбрать зону';
+        resetZone.hidden = !zone;
+        for (const button of panel.children) {
+            button.setAttribute('aria-pressed', String(button.dataset.zoneId === zone));
         }
-        if (navBackdrop) navBackdrop.classList.toggle('open', open);
-        document.body.style.overflow = open ? 'hidden' : '';
+        showZones(false);
     }
+    trigger.addEventListener('click', () => showZones(panel.hidden));
+    panel.addEventListener('click', event => {
+        const button = event.target.closest('button');
+        if (!button) return;
+        // Быстрые запросы заменяются зоной, введённое вручную название можно уточнить.
+        if (suggestions.querySelector('[aria-pressed=true]')) input.value = '';
+        selectZone(zone === button.dataset.zoneId ? '' : button.dataset.zoneId);
+        filter();
+        trigger.focus({ preventScroll: true });
+        if (trigger.getBoundingClientRect().top < header.offsetHeight) {
+            trigger.scrollIntoView({ block: 'start' });
+        }
+    });
+    resetZone.addEventListener('click', () => {
+        selectZone('');
+        filter();
+        trigger.focus({ preventScroll: true });
+    });
+    resetSearch.addEventListener('click', () => {
+        selectZone('');
+        input.value = '';
+        filter();
+        input.focus();
+    });
+    picker.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && !panel.hidden) {
+            showZones(false);
+            trigger.focus();
+        }
+    });
+    selectZone('');
+    picker.hidden = false;
+    const money = new Intl.NumberFormat('ru-RU');
+    const categories = [...catalog.querySelectorAll('details')].map(item => {
+        const name = normalize(item.querySelector('.category').textContent);
+        const range = document.createElement('span');
+        range.className = 'range';
+        item.querySelector('.disclosure').before(range);
+        const rows = [...item.querySelectorAll('li')].map(row => {
+            const group = row.closest('.sub-group')?.querySelector('h3')?.textContent || '';
+            const product = row.querySelector('.product').textContent;
+            const cost = Number(row.querySelector('.price').textContent.replace(/\D/g, ''));
+            const topic = row.closest('[data-topic]')?.dataset.topic;
+            const areas = row.closest('[data-zone]')?.dataset.zone.split(' ') || [];
+            const text = normalize([name, group, product, topics.get(topic)?.title,
+                ...areas.map(id => zones.get(id))].join(' '));
+            return { row, cost, text, topic, areas };
+        });
+        return { item, range, rows, link: item.querySelector('.options .btn') };
+    });
 
-    if (navToggle) {
-        navToggle.addEventListener('click', () => setNav(!nav.classList.contains('open')));
+    const togglePrices = catalog.querySelector('.toggle-prices');
+    const guide = catalog.querySelector('.price-guide');
+    const visibleCategories = () => categories.filter(({ item }) => !item.hidden);
+    function syncPrices() {
+        const visible = visibleCategories();
+        const allOpen = visible.every(({ item }) => item.open);
+        guide.hidden = visible.length < 2;
+        togglePrices.textContent = allOpen ? 'Свернуть всё' : 'Раскрыть всё';
+        guide.querySelector('p').textContent = allOpen
+            ? 'Все найденные направления раскрыты.'
+            : 'Выберите направление, чтобы увидеть все процедуры и цены.';
     }
-    if (navBackdrop) navBackdrop.addEventListener('click', () => setNav(false));
-    if (nav) $$('a', nav).forEach((a) => a.addEventListener('click', () => setNav(false)));
-
-    document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') setNav(false);
+    togglePrices.hidden = false;
+    togglePrices.addEventListener('click', () => {
+        finishFolds();
+        const visible = visibleCategories();
+        const open = visible.some(({ item }) => !item.open);
+        for (const { item } of visible) item.open = open;
+        syncPrices();
     });
-    window.addEventListener('resize', () => {
-        if (window.innerWidth > 600) setNav(false);
-    });
+    for (const { item } of categories) item.addEventListener('toggle', syncPrices);
 
-    /* ======================================================================
-       9. СЧЁТЧИКИ
-       ====================================================================== */
-    const counters = $$('.count-up');
-    if (counters.length && 'IntersectionObserver' in window) {
-        const countObserver = new IntersectionObserver((entries) => {
-            entries.forEach((entry) => {
-                if (!entry.isIntersecting) return;
-                const el = entry.target;
-                const target = parseInt(el.getAttribute('data-target'), 10) || 0;
-                const suffix = el.getAttribute('data-suffix') || '';
-                countObserver.unobserve(el);
-
-                if (reduceMotion) {
-                    el.textContent = target + suffix;
-                    return;
+    // Формы слов из прайса и из разговорных запросов.
+    const roots = new Map([
+        ['губы', 'губ'], ['губах', 'губ'], ['чистка', 'чистк'], ['чистку', 'чистк'],
+        ['чистки', 'чистк'], ['пилинги', 'пилинг'], ['волосы', 'волос'],
+        ['глаза', 'глаз'], ['шеи', 'шея'], ['подбородок', 'подбород'],
+        ['подмышки', 'подмыш'], ['стопы', 'стоп'], ['головы', 'голов']
+    ]);
+    let previouslyOpen;
+    function filter() {
+        finishFolds();
+        const query = normalize(input.value);
+        const filtering = Boolean(query || zone);
+        const words = query.split(' ').map(word => roots.get(word) || word);
+        clear.hidden = !input.value;
+        status.hidden = !filtering;
+        if (filtering && !previouslyOpen) previouslyOpen = categories.filter(c => c.item.open);
+        let count = 0;
+        for (const category of categories) {
+            const { item, rows, range } = category;
+            const costs = [];
+            const matches = new Set();
+            for (const { row, text, cost, topic, areas } of rows) {
+                row.hidden = Boolean(zone && !areas.includes(zone)) || !words.every(word => text.includes(word));
+                if (!row.hidden) {
+                    costs.push(cost);
+                    matches.add(topic);
                 }
-
-                const duration = 1700;
-                const start = performance.now();
-                (function tick(now) {
-                    const p = clamp((now - start) / duration, 0, 1);
-                    const eased = 1 - Math.pow(1 - p, 3);
-                    el.textContent = Math.round(eased * target) + suffix;
-                    if (p < 1) requestAnimationFrame(tick);
-                })(start);
-            });
-        }, { threshold: 0.5 });
-        counters.forEach((el) => countObserver.observe(el));
-    }
-
-    /* ======================================================================
-       10. МАГНИТНЫЕ КНОПКИ
-       ====================================================================== */
-    if (finePointer && !reduceMotion) {
-        $$('.magnetic').forEach((btn) => {
-            btn.addEventListener('mousemove', (e) => {
-                const r = btn.getBoundingClientRect();
-                const x = (e.clientX - r.left - r.width / 2) * 0.18;
-                const y = (e.clientY - r.top - r.height / 2) * 0.28;
-                btn.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0)';
-            });
-            btn.addEventListener('mouseleave', () => {
-                btn.style.transform = '';
-            });
-        });
-    }
-
-    /* ======================================================================
-       11. ТАЙМЛАЙН С ЗАЛИВКОЙ
-       ====================================================================== */
-    const timeline = $('.timeline');
-    const timelineFill = $('.timeline-fill');
-    const timelineItems = $$('.timeline-item');
-
-    function updateTimeline() {
-        if (!timeline || !timelineFill) return;
-        const rect = timeline.getBoundingClientRect();
-        const anchor = window.innerHeight * 0.72;
-        const progress = clamp((anchor - rect.top) / rect.height, 0, 1);
-        timelineFill.style.height = (progress * 100).toFixed(1) + '%';
-
-        timelineItems.forEach((item) => {
-            const top = item.getBoundingClientRect().top;
-            item.classList.toggle('lit', top < anchor);
-        });
-    }
-
-    /* ======================================================================
-       12. ЕДИНЫЙ СКРОЛЛ-ЦИКЛ
-       ====================================================================== */
-    let ticking = false;
-    let velocity = 0;
-    let prevScroll = window.pageYOffset;
-
-    function onFrame() {
-        const scrollY = window.pageYOffset;
-
-        // сглаженная скорость прокрутки в диапазоне -1..1 (для бегущей строки)
-        const raw = clamp((scrollY - prevScroll) / 44, -1, 1);
-        velocity += (raw - velocity) * 0.14;
-        prevScroll = scrollY;
-        document.documentElement.style.setProperty('--vel', velocity.toFixed(3));
-
-        updateProgress(scrollY);
-        updateHeader(scrollY);
-        updateParallax();
-        updateTimeline();
-
-        ticking = false;
-
-        // пока строка «оттягивается», продолжаем кадры до полного затухания
-        if (Math.abs(velocity) > 0.004) requestFrame();
-    }
-
-    function requestFrame() {
-        if (ticking) return;
-        ticking = true;
-        requestAnimationFrame(onFrame);
-    }
-
-    window.addEventListener('scroll', requestFrame, { passive: true });
-    window.addEventListener('resize', requestFrame);
-    requestFrame();
-
-    /* ======================================================================
-       13. АУРА КУРСОРА
-       ====================================================================== */
-    const aura = $('#cursorAura');
-    if (aura && finePointer && !reduceMotion) {
-        let tx = -100, ty = -100, cx = -100, cy = -100, auraRunning = false;
-
-        function auraFrame() {
-            cx += (tx - cx) * 0.18;
-            cy += (ty - cy) * 0.18;
-            aura.style.transform = 'translate3d(' + cx.toFixed(1) + 'px,' + cy.toFixed(1) + 'px,0)';
-            if (Math.abs(tx - cx) > 0.3 || Math.abs(ty - cy) > 0.3) {
-                requestAnimationFrame(auraFrame);
-            } else {
-                auraRunning = false;
             }
+            for (const group of item.querySelectorAll('.sub-group')) {
+                group.hidden = !group.querySelector('li:not([hidden])');
+            }
+            item.hidden = !costs.length;
+            if (filtering) item.open = !item.hidden;
+            else if (previouslyOpen) item.open = previouslyOpen.includes(category);
+            if (!costs.length) continue;
+            const [topic] = matches;
+            const id = filtering && matches.size === 1 && topics.has(topic) ? topic : item.id;
+            category.link.href = 'contacts.html#' + id + (zone ? '/' + zone : '');
+            const min = Math.min(...costs);
+            const max = Math.max(...costs);
+            range.textContent = min === max ? money.format(min) + ' ₽'
+                : money.format(min) + '–' + money.format(max) + ' ₽';
+            count += costs.length;
         }
-
-        window.addEventListener('mousemove', (e) => {
-            tx = e.clientX;
-            ty = e.clientY;
-            aura.classList.add('is-on');
-            if (!auraRunning) {
-                auraRunning = true;
-                requestAnimationFrame(auraFrame);
-            }
-        }, { passive: true });
-
-        document.addEventListener('mouseleave', () => aura.classList.remove('is-on'));
-
-        const hotSelector = 'a, button, .accordion-header, .service-mini-card';
-        document.addEventListener('mouseover', (e) => {
-            if (e.target.closest(hotSelector)) aura.classList.add('is-hot');
-        });
-        document.addEventListener('mouseout', (e) => {
-            if (e.target.closest(hotSelector)) aura.classList.remove('is-hot');
-        });
+        syncPrices();
+        const visible = visibleCategories();
+        headerAction.href = filtering && visible.length === 1 ? visible[0].link.href : 'contacts.html';
+        if (!filtering) previouslyOpen = null;
+        resetSearch.hidden = !filtering || (count > 0 && !(query && zone));
+        status.textContent = count ? 'Найдено позиций — ' + count
+            : 'Совпадений нет. Измените запрос или сбросьте фильтры.';
+        for (const button of suggestions.children) {
+            button.setAttribute('aria-pressed', String(query === normalize(button.textContent)));
+        }
     }
 
-    /* ======================================================================
-       14. АККОРДЕОНЫ
-       ====================================================================== */
-    // нумеруем строки внутри каждой группы — CSS раскрывает их каскадом
-    $$('.accordion-item').forEach((item) => {
-        $$('.price-list li, .sub-group', item).forEach((row, i) => {
-            row.style.setProperty('--i', i);
-        });
+    function openCategory() {
+        const [id, area] = location.hash.slice(1).split('/');
+        const category = categories.find(c => c.item.id === id);
+        if (!category) return;
+        selectZone(category.rows.some(r => r.areas.includes(area)) ? area : '');
+        input.value = '';
+        filter();
+        category.item.open = true;
+        category.item.scrollIntoView({ block: 'start', behavior: 'instant' });
+    }
+    input.addEventListener('input', filter);
+    input.addEventListener('keydown', event => {
+        if (event.key === 'Enter') {
+            event.preventDefault();
+            input.blur();
+        }
     });
+    suggestions.addEventListener('click', event => {
+        const button = event.target.closest('button');
+        if (!button) return;
+        selectZone('');
+        input.value = button.getAttribute('aria-pressed') === 'true' ? '' : button.textContent;
+        filter();
+    });
+    clear.addEventListener('click', () => {
+        input.value = '';
+        filter();
+        input.focus();
+    });
+    search.hidden = false;
+    suggestions.hidden = false;
+    filter();
+    window.addEventListener('hashchange', openCategory);
+    if (location.hash) document.fonts.ready.then(openCategory);
+    window.addEventListener('pageshow', filter);
+}
 
-    window.toggleAccordion = function (element) {
-        const item = element.parentElement;
-        const isOpen = item.classList.contains('active');
+// Принимаем только идентификаторы разделов прайса. Ничего не сохраняем.
+const draft = document.querySelector('.draft');
+if (draft) {
+    const titles = new Map([
+        ['lips', 'Контурная пластика губ'],
+        ['filler', 'Расщепление / выведение филлера'],
+        ['botulinum', 'Ботулинотерапия'],
+        ['biorevitalization', 'Биоревитализация и мезотерапия'],
+        ['hair', 'Волосистая часть головы'],
+        ['collagen', 'Коллагенотерапия'],
+        ['lipolytics', 'Липолитики'],
+        ['aesthetics', 'Эстетическая косметология']
+    ]);
+    const messengers = [...document.querySelectorAll('#booking a')].filter(a =>
+        ['wa.me', 't.me'].includes(a.hostname)).map(a => ({ a, original: a.href }));
+    const copy = draft.querySelector('.copy');
+    const message = draft.querySelector('p');
+    const status = draft.querySelector('[role=status]');
+    const intro = document.querySelector('.contact .lead');
+    function updateDraft() {
+        const [id, area] = location.hash.slice(1).split('/');
+        const zoneName = zones.get(area);
+        const topic = topics.get(id);
+        const title = topic?.title || titles.get(id);
+        const description = zoneName && !['lips', 'hair', 'forehead', 'cleaning'].includes(id)
+            ? title + ' — ' + zoneName.toLowerCase() : title;
+        draft.hidden = !title;
+        intro.hidden = Boolean(title);
+        message.textContent = title
+            ? 'Здравствуйте! Подскажите, пожалуйста, когда можно записаться к Лиане по направлению «' + description + '»?' : '';
+        draft.querySelector('a').href = title ? 'services.html#' + (topic?.parent || id) + (zoneName ? '/' + area : '') : 'services.html';
+        for (const { a, original } of messengers) {
+            const url = new URL(original);
+            if (title) url.searchParams.set('text', message.textContent);
+            a.href = url.href;
+        }
+        status.textContent = '';
+    }
+    document.querySelector('.bar a[href="#booking"]').addEventListener('click', event => {
+        if (draft.hidden || event.metaKey || event.ctrlKey || event.shiftKey) return;
+        event.preventDefault();
+        const booking = document.querySelector('#booking');
+        booking.scrollIntoView({ block: 'start' });
+        booking.querySelector('a').focus({ preventScroll: true });
+    });
+    copy.hidden = !navigator.clipboard?.writeText;
+    copy.addEventListener('click', async () => {
+        try {
+            await navigator.clipboard.writeText(message.textContent);
+            status.textContent = 'Скопировано';
+        } catch {
+            status.textContent = 'Выделите текст и скопируйте вручную.';
+        }
+    });
+    window.addEventListener('hashchange', updateDraft);
+    updateDraft();
+}
 
-        $$('.accordion-item').forEach((other) => other.classList.remove('active'));
-        if (isOpen) return;
-
-        item.classList.add('active');
-
-        // если раскрытый блок ушёл за край экрана — аккуратно подводим к нему
-        setTimeout(() => {
-            const rect = item.getBoundingClientRect();
-            if (rect.top < 90) {
-                window.scrollTo({
-                    top: rect.top + window.pageYOffset - 110,
-                    behavior: reduceMotion ? 'auto' : 'smooth'
-                });
-            }
-        }, 260);
-    };
-})();
+// Рукописное имя раскрывается один раз, когда портрет появляется в кадре.
+const lettering = document.querySelector('.lettering');
+if (lettering && 'IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const observer = new IntersectionObserver(([entry]) => {
+        if (!entry.isIntersecting) return;
+        lettering.classList.add('drawn');
+        observer.disconnect();
+    }, { rootMargin: '0px 0px -24px 0px' });
+    observer.observe(lettering);
+}

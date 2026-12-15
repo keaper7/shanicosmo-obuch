@@ -5,180 +5,108 @@
     <title>Контакты и запись — Лиана Шанибова</title>
     <meta name="description" content="Запись на консультацию к косметологу Лиане Шанибовой. WhatsApp, Instagram, Telegram. Приём ведётся строго по предварительной записи.">
     <link rel="canonical" href="https://lianashanibova.ru/contacts.html">
-    <meta name="theme-color" content="#FAF8F6">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="preconnect" href="https://cdnjs.cloudflare.com">
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=Montserrat:wght@300;400&display=swap" rel="stylesheet">
-    <link rel="icon" href="/favicon.ico" sizes="any">
-    <link rel="icon" type="image/svg+xml" href="img/favicon.svg?v=3">
+    <link rel="icon" href="favicon.ico" sizes="any">
     <link rel="icon" type="image/png" sizes="48x48" href="img/favicon-48.png?v=3">
     <link rel="icon" type="image/png" sizes="96x96" href="img/favicon-96.png?v=3">
+    <link rel="icon" type="image/svg+xml" href="monogram.svg">
     <link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=3">
-    <link rel="stylesheet" href="style.css?v=1786402638">
-    <link rel="stylesheet" href="style-v2.css?v=1786402638">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta property="og:locale" content="ru_RU">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Контакты и запись — Лиана Шанибова">
+    <meta property="og:description" content="Запись на консультацию к косметологу Лиане Шанибовой. WhatsApp, Instagram, Telegram. Приём ведётся строго по предварительной записи.">
+    <meta property="og:url" content="https://lianashanibova.ru/contacts.html">
+    <meta property="og:image" content="https://lianashanibova.ru/img/room.PNG">
+    <meta name="theme-color" content="#fcfaf9">
+    <link rel="preload" href="fonts/prata-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="fonts/manrope-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="atelier/cormorant-garamond-italic-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="fonts/fonts.css">
+    <link rel="stylesheet" href="style.css?v=9">
+    <link rel="stylesheet" href="style-v2.css?v=9">
+    <script defer src="script.js?v=9"></script>
 </head>
-<body>
-    <noscript><style>[data-reveal],[data-reveal-stagger]>*{opacity:1!important;transform:none!important;clip-path:none!important;filter:none!important}.preloader{display:none!important}.w-in{transform:none!important;opacity:1!important}[data-reveal="curtain"]::after{display:none!important}</style></noscript>
-
-    <div class="preloader" id="preloader" aria-hidden="true">
-        <div class="pl-inner">
-            <span class="pl-logo">Лиана Шанибова</span>
-            <span class="pl-track"><i></i></span>
-        </div>
-    </div>
-
-    <div class="glow-bg" aria-hidden="true">
-        <span class="blob blob-1"></span>
-        <span class="blob blob-2"></span>
-        <span class="blob blob-3"></span>
-    </div>
-    <div class="grain" aria-hidden="true"></div>
-    <div class="cursor-aura" id="cursorAura" aria-hidden="true"></div>
-
-
-    <div class="scroll-progress" id="scrollProgress"></div>
-
-    <header class="header">
-        <div class="container">
-            <a href="index.html" class="logo logo--name">Лиана Шанибова</a>
-            <nav class="nav" id="mainNav">
+<body id="top">
+    <a class="skip" href="#content">Перейти к содержанию</a>
+    <header>
+        <div class="wrap bar">
+            <a class="brand" href="index.html">Лиана Шанибова<span>Врач-косметолог · Дерматолог</span></a>
+            <nav id="menu" aria-label="Разделы сайта">
                 <a href="index.html">Главная</a>
                 <a href="about.html">Обо мне</a>
-                <a href="services.html">Услуги</a>
-                <a href="contacts.html" class="active">Контакты</a>
+                <a href="services.html">Услуги и цены</a>
+                <a href="contacts.html" aria-current="page">Контакты</a>
             </nav>
-            <button class="nav-toggle" id="navToggle" aria-label="Открыть меню" aria-expanded="false">
-                <span></span><span></span><span></span>
-            </button>
+            <a class="btn small" href="#booking">Записаться<span class="btn-mark"><svg class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M1.9 21.6C8.6 17.7 14.5 11.6 18.2 5.2C15.3 6.7 11.9 7 8.6 6.1Q8 5.8 8.7 5.6C13 5.8 16.7 4.6 20.3 2.4Q21.7 1.6 21.3 3.2C20.3 6.9 20.3 10.4 21.1 14.1Q21.1 14.9 20.6 14.3C19.2 11.7 18.7 8.9 19.1 6.4C15.3 13.1 8.6 19.6 2.1 22Q1.5 22.1 1.9 21.6Z"/></svg></span></a>
+            <button type="button" class="menu-toggle" aria-label="Открыть меню" aria-controls="menu" aria-expanded="false" hidden></button>
         </div>
     </header>
-    <div class="nav-backdrop" id="navBackdrop"></div>
-
-
-    <section class="contacts-premium">
-        <div class="hero-watermark cont" data-parallax="0.16">CONTACTS</div>
-
-        <div class="container">
-            <div class="contacts-grid">
-                
-                <div class="contacts-text-side">
-                    <span class="sub-title" data-reveal="up">Свяжитесь со мной</span>
-                    <h1 class="hero-title" data-split="words">Запись на <span>процедуру</span></h1>
-                    <p class="hero-subtitle" data-reveal="up" data-reveal-delay="0.3">Мы готовы ответить на ваши вопросы. Выберите любой удобный мессенджер для быстрой записи.</p>
-                    
-                    <div class="social-actions" data-reveal-stagger="up">
-                        <a target="_blank" href="https://wa.me/79034262401" class="social-btn-premium wa">
-                            <span class="btn-text">WhatsApp</span>
-                            <!-- <span class="btn-sub">Отвечу быстро</span> -->
-                        </a>
-                        <a target="_blank" href="https://www.instagram.com/dr_shanicosmo?igsh=MTNsdm9hNHp6NGNoeA==" class="social-btn-premium inst">
-                            <span class="btn-text">Instagram</span>
-                            <!-- <span class="btn-sub">Для сообщений</span> -->
-                        </a>
-                        <a target="_blank" href="https://t.me/shani_admin?text=Здравствуйте!😊%20Хотела%20бы%20записаться%20на%20процедуру" class="social-btn-premium tg">
-                            <span class="btn-text">Telegram</span>
-                            <!-- <span class="btn-sub">Для сообщений</span> -->
-                        </a>
+    <main id="content">
+        <section class="contact split wrap spaced">
+            <div>
+                <p class="label">Свяжитесь со мной</p>
+                <h1>Запись на<br> процедуру</h1>
+                <p class="lead">Мы готовы ответить на ваши вопросы. Выберите любой удобный мессенджер для быстрой записи.</p>
+                <div class="draft" hidden>
+                    <div class="draft-head">
+                        <span>Черновик для Telegram и WhatsApp</span>
+                        <a href="services.html" aria-label="Изменить выбор услуги">Изменить</a>
                     </div>
-
-                    <div class="footer-bottom-info" data-reveal="up">
-                        <p class="appointment-text">Приём ведется строго по предварительной записи</p>
-                    </div>
+                    <p></p>
+                    <button type="button" class="copy" hidden>Скопировать текст</button>
+                    <span role="status"></span>
                 </div>
-
-                <div class="contacts-image-side">
-                    <div class="contact-img-box">
-                        <div class="img-clip" data-reveal="curtain" data-reveal-delay="0.15">
-                            <img src="img/img-4.JPG" alt="Эстетика кабинета" class="contact-main-img" data-parallax="-0.05" loading="lazy" decoding="async">
-                        </div>
-                        <div class="contact-blob"></div>
-                    </div>
+                <div id="booking">
+                    <a href="https://wa.me/79034262401" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l1.4-5A9.3 9.3 0 1 1 8 19.8Z"/><path d="M8.2 7.3q.6-.4 1 .3l1 2.3-.9 1q1 2.2 3.8 3.2l1.1-1.3 2.5 1.1c.3.2.2 1.1-.4 1.8-2.6 3.2-12.5-5.3-8.1-8.4Z" fill="currentColor" stroke="none"/></svg>WhatsApp<svg class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M1.9 21.6C8.6 17.7 14.5 11.6 18.2 5.2C15.3 6.7 11.9 7 8.6 6.1Q8 5.8 8.7 5.6C13 5.8 16.7 4.6 20.3 2.4Q21.7 1.6 21.3 3.2C20.3 6.9 20.3 10.4 21.1 14.1Q21.1 14.9 20.6 14.3C19.2 11.7 18.7 8.9 19.1 6.4C15.3 13.1 8.6 19.6 2.1 22Q1.5 22.1 1.9 21.6Z"/></svg></a>
+                    <a href="https://t.me/shani_admin?text=Здравствуйте!😊%20Хотела%20бы%20записаться%20на%20процедуру" target="_blank" rel="noopener noreferrer" aria-label="Telegram"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 11.6 21 4l-3.1 16-8-6 6.5-6-9 5.2Z"/></svg>Telegram<svg class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M1.9 21.6C8.6 17.7 14.5 11.6 18.2 5.2C15.3 6.7 11.9 7 8.6 6.1Q8 5.8 8.7 5.6C13 5.8 16.7 4.6 20.3 2.4Q21.7 1.6 21.3 3.2C20.3 6.9 20.3 10.4 21.1 14.1Q21.1 14.9 20.6 14.3C19.2 11.7 18.7 8.9 19.1 6.4C15.3 13.1 8.6 19.6 2.1 22Q1.5 22.1 1.9 21.6Z"/></svg></a>
+                    <a href="https://www.instagram.com/dr_shanicosmo?igsh=MTNsdm9hNHp6NGNoeA==" target="_blank" rel="noopener noreferrer" aria-label="Instagram" aria-describedby="instagram-note"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.25"/><circle cx="17.4" cy="6.8" r=".5"/></svg><span>Instagram<sup aria-hidden="true">*</sup></span><svg class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M1.9 21.6C8.6 17.7 14.5 11.6 18.2 5.2C15.3 6.7 11.9 7 8.6 6.1Q8 5.8 8.7 5.6C13 5.8 16.7 4.6 20.3 2.4Q21.7 1.6 21.3 3.2C20.3 6.9 20.3 10.4 21.1 14.1Q21.1 14.9 20.6 14.3C19.2 11.7 18.7 8.9 19.1 6.4C15.3 13.1 8.6 19.6 2.1 22Q1.5 22.1 1.9 21.6Z"/></svg></a>
                 </div>
-
+                <p class="note">Приём ведётся строго по предварительной записи.</p>
             </div>
-        </div>
-    </section>
-
-    <section class="contacts-visual-footer">
-        <div class="ticker-wrap">
-            <div class="ticker-inner">
-            <div class="ticker">
-                <span>NATURAL BEAUTY • PROFESSIONAL CARE • ESTHETICS • </span>
-                <span>NATURAL BEAUTY • PROFESSIONAL CARE • ESTHETICS • </span>
-                <span>NATURAL BEAUTY • PROFESSIONAL CARE • ESTHETICS • </span>
-                <span>NATURAL BEAUTY • PROFESSIONAL CARE • ESTHETICS • </span>
-                <span>NATURAL BEAUTY • PROFESSIONAL CARE • ESTHETICS • </span>
-            </div>
-            <div class="ticker" aria-hidden="true">
-                <span>NATURAL BEAUTY • PROFESSIONAL CARE • ESTHETICS • </span>
-                <span>NATURAL BEAUTY • PROFESSIONAL CARE • ESTHETICS • </span>
-                <span>NATURAL BEAUTY • PROFESSIONAL CARE • ESTHETICS • </span>
-                <span>NATURAL BEAUTY • PROFESSIONAL CARE • ESTHETICS • </span>
-                <span>NATURAL BEAUTY • PROFESSIONAL CARE • ESTHETICS • </span>
-            </div>
-            </div>
-        </div>
-
-        <div class="container">
-            <div class="quote-block">
-                <div class="quote-content">
-                    <img src="img/img-3.JPG" alt="Эстетика" class="quote-img" data-reveal="scale" loading="lazy" decoding="async">
-                    <h2 class="quote-text" data-split="words">Красота начинается с решения <br><span>быть собой</span></h2>
+            <div class="studio" data-carousel aria-label="Фотографии клиники">
+                <div class="studio-images">
+                    <img src="img/room.PNG" alt="Кабинет косметолога" width="736" height="1030" fetchpriority="high" data-slide>
+                    <img src="img/holl.PNG" alt="Холл клиники" width="1028" height="1595" data-slide hidden loading="lazy">
+                </div>
+                <div class="controls" hidden>
+                    <button type="button" aria-label="Предыдущее фото" data-prev><svg class="flourish" viewBox="0 0 44 24" fill="currentColor" aria-hidden="true"><path d="M1 11.9Q21 10.8 37 11.3C34 9.8 32 7 31 4Q31 3.3 31.5 3.9Q35 9.6 42 11.4Q43.5 12 42 12.6Q35 14.4 31.5 20.1Q31 20.7 31 20C32 17 34 14.2 37 12.7Q21 13.1 1 12.3Q0 12 1 11.9Z"/></svg></button>
+                    <span aria-live="polite" aria-atomic="true"><b>1</b><i aria-hidden="true"></i><span class="sr"> из </span>2</span>
+                    <button type="button" aria-label="Следующее фото" data-next><svg class="flourish" viewBox="0 0 44 24" fill="currentColor" aria-hidden="true"><path d="M1 11.9Q21 10.8 37 11.3C34 9.8 32 7 31 4Q31 3.3 31.5 3.9Q35 9.6 42 11.4Q43.5 12 42 12.6Q35 14.4 31.5 20.1Q31 20.7 31 20C32 17 34 14.2 37 12.7Q21 13.1 1 12.3Q0 12 1 11.9Z"/></svg></button>
                 </div>
             </div>
-        </div>
-    </section>
-
-
-    <footer class="main-footer">
-        <div class="container">
-            <div class="footer-grid">
-                
-                <div class="footer-col">
-                    <a href="index.html" class="logo logo--name footer-logo">Лиана Шанибова <br><span>Cosmetology</span></a>
-                    <p class="footer-about">Профессиональный подход к вашей красоте. Забота о здоровье кожи и гармонии вашего лица</p>
-                    
-                </div>
-
-                <div class="footer-col">
-                    <h4>Навигация</h4>
-                    <ul class="footer-links">
-                        <li><a href="index.html">Главная</a></li>
-                        <li><a href="about.html">Обо мне</a></li>
-                        <li><a href="services.html">Услуги и цены</a></li>
-                        <li><a href="contacts.html">Контакты</a></li>
-                    </ul>
-                </div>
-
-                <div class="footer-col">
-                    <h4>Контакты</h4>
-                    <div class="footer-socials">
-                        <a href="https://wa.me/79034262401" class="social-link" target="_blank"><i class="fa-brands fa-whatsapp"></i></a>
-                        <a href="https://www.instagram.com/dr_shanicosmo?igsh=MTNsdm9hNHp6NGNoeA==" class="social-link" target="_blank"><i class="fa-brands fa-instagram"></i></a>
-                        <a href="https://t.me/shani_admin?text=Здравствуйте!😊%20Хотела%20бы%20записаться%20на%20процедуру" class="social-link" target="_blank"><i class="fa-brands fa-telegram"></i></a>
-                    </div>
-                </div>
-
+        </section>
+        <section class="closing spaced">
+            <div class="wrap">
+                <h2>Красота начинается с решения <em>быть собой</em></h2>
             </div>
-
-            <div class="footer-bottom">
-                <p class="copyright">&copy; 2026 Все права защищены.</p>
-                <p class="credit">Дизайн и разработка — <a class="seven" target="_blank" rel="noopener noreferrer" href="https://sevensites.ru">@seven_sites</a></p>
+        </section>
+    </main>
+    <footer>
+        <div class="wrap">
+            <div class="footer-main">
+                <div>
+                    <a class="brand" href="index.html">Лиана Шанибова<span>Врач-косметолог · Дерматолог</span></a>
+                    <p>Профессиональный подход к вашей красоте. Забота о здоровье кожи и гармонии вашего лица.</p>
+                </div>
+                <nav aria-label="Навигация в подвале">
+                    <a href="index.html">Главная</a>
+                    <a href="about.html">Обо мне</a>
+                    <a href="services.html">Услуги и цены</a>
+                    <a href="contacts.html" aria-current="page">Контакты</a>
+                </nav>
+                <div class="socials">
+                    <a href="https://wa.me/79034262401" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l1.4-5A9.3 9.3 0 1 1 8 19.8Z"/><path d="M8.2 7.3q.6-.4 1 .3l1 2.3-.9 1q1 2.2 3.8 3.2l1.1-1.3 2.5 1.1c.3.2.2 1.1-.4 1.8-2.6 3.2-12.5-5.3-8.1-8.4Z" fill="currentColor" stroke="none"/></svg></a>
+                    <a href="https://www.instagram.com/dr_shanicosmo?igsh=MTNsdm9hNHp6NGNoeA==" target="_blank" rel="noopener noreferrer" aria-label="Instagram" aria-describedby="instagram-note"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.25"/><circle cx="17.4" cy="6.8" r=".5"/></svg><sup aria-hidden="true">*</sup></a>
+                    <a href="https://t.me/shani_admin?text=Здравствуйте!😊%20Хотела%20бы%20записаться%20на%20процедуру" target="_blank" rel="noopener noreferrer" aria-label="Telegram"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 11.6 21 4l-3.1 16-8-6 6.5-6-9 5.2Z"/></svg></a>
+                </div>
             </div>
+            <div class="copyright">
+                <span>© 2026 Все права защищены.</span>
+                <a target="_blank" rel="noopener noreferrer" href="https://sevensites.ru">Дизайн и разработка — @seven_sites</a>
+            </div>
+            <p class="network-note" id="instagram-note">* Instagram принадлежит компании Meta, признанной экстремистской организацией и запрещённой на территории РФ.</p>
         </div>
     </footer>
-
-    <button id="backToTop" class="back-to-top" aria-label="Наверх">
-        <svg class="btt-ring" viewBox="0 0 44 44" aria-hidden="true" focusable="false">
-            <circle class="btt-track" cx="22" cy="22" r="20"></circle>
-            <circle class="btt-bar" cx="22" cy="22" r="20"></circle>
-        </svg>
-        <i class="fa-solid fa-arrow-up" aria-hidden="true"></i>
-    </button>
-
-    <script src="script.js?v=1786402638"></script>
+    <a class="to-top" href="#top" aria-label="Наверх" hidden><svg class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M1 11.9Q11 10.8 17 11.3C14 9.8 12 7 11 4Q11 3.3 11.5 3.9Q15 9.6 22 11.4Q23.5 12 22 12.6Q15 14.4 11.5 20.1Q11 20.7 11 20C12 17 14 14.2 17 12.7Q11 13.1 1 12.3Q0 12 1 11.9Z"/></svg></a>
 </body>
 </html>
