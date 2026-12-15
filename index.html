@@ -18,15 +18,45 @@
     <meta property="og:url" content="https://lianashanibova.ru/">
     <meta property="og:image" content="https://lianashanibova.ru/img/img-5.jpeg">
     <meta name="theme-color" content="#fcfaf9">
+    <link rel="preload" as="image" href="img/img-5.jpeg" fetchpriority="high">
     <link rel="preload" href="fonts/prata-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="fonts/manrope-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="atelier/cormorant-garamond-italic-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="fonts/fonts.css">
-    <link rel="stylesheet" href="style.css?v=9">
+    <link rel="stylesheet" href="style.css?v=10">
     <link rel="stylesheet" href="style-v2.css?v=9">
     <script defer src="script.js?v=9"></script>
 </head>
 <body id="top">
+    <div class="welcome" aria-hidden="true" hidden>
+        <span>Лиана Шанибова</span>
+    </div>
+    <script>
+        // Только прямой вход на главную. Заставка не ждёт события load.
+        (() => {
+            const cover = document.querySelector('.welcome');
+            const localLink = document.referrer && new URL(document.referrer).origin === location.origin;
+            if (localLink || location.hash || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+            try {
+                if (sessionStorage.getItem('ls-welcome')) return;
+                sessionStorage.setItem('ls-welcome', '1');
+            } catch { return; }
+            cover.hidden = false;
+            const events = new AbortController();
+            const dismiss = () => {
+                events.abort();
+                cover.remove();
+            };
+            for (const type of ['scroll', 'wheel', 'keydown', 'focusin', 'pagehide']) {
+                window.addEventListener(type, dismiss, { passive: true, signal: events.signal });
+            }
+            cover.addEventListener('click', dismiss);
+            cover.addEventListener('animationend', event => {
+                if (event.target === cover) dismiss();
+            });
+            setTimeout(dismiss, 1200);
+        })();
+    </script>
     <a class="skip" href="#content">Перейти к содержанию</a>
     <header>
         <div class="wrap bar">

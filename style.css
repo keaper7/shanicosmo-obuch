@@ -821,3 +821,44 @@ h1 em, h2 em {
         }
     }
 }
+
+/* Вступление на первом визите */
+.welcome {
+    display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+    .welcome {
+        position: fixed; inset: 0; z-index: 50;
+        display: grid; place-items: center; isolation: isolate;
+        color: var(--wine); background: linear-gradient(120deg, #f8ecea, var(--paper) 60%, #fbefeb);
+        animation: welcome-out .35s .52s var(--ease) forwards;
+    }
+    .welcome::before {
+        content: ""; position: absolute; inset: 0; z-index: -1;
+        background: url(atelier/peony.webp) left center / cover no-repeat;
+        mask-image: radial-gradient(ellipse 75% 88% at -8% 95%, #0009, transparent);
+        mix-blend-mode: multiply;
+    }
+    .welcome span {
+        text-align: center;
+        font: 400 clamp(22px,6.6vw,49px)/1.35 var(--serif);
+        letter-spacing: -.025em;
+        animation: enter .32s var(--ease) both, signature-out .16s .42s ease-in forwards;
+    }
+    .welcome span::before, .welcome span::after {
+        content: ""; display: block; margin-inline: auto;
+    }
+    .welcome span::before {
+        width: clamp(56px,12vw,84px); aspect-ratio: 1;
+        background: url(monogram.svg) center/contain no-repeat;
+        margin-bottom: 12px;
+    }
+    .welcome span::after {
+        width: 65%; height: 1px; margin-top: 23px;
+        background: linear-gradient(90deg, transparent, #b88871 25%, var(--plum) 50%, #b88871 75%, transparent);
+        animation: welcome-line .65s var(--ease) both;
+    }
+    @keyframes signature-out { to { opacity: 0 } }
+    @keyframes welcome-line { from { transform: scaleX(0) } }
+    @keyframes welcome-out { to { opacity: 0; visibility: hidden } }
+}
