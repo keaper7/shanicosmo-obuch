@@ -127,16 +127,6 @@ nav a[aria-current]::after, nav a:hover::after { transform: scaleX(1) }
     transition: transform .48s var(--ease);
 }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
-.studio .controls {
-    position: absolute; z-index: 1;
-    color: #382437;
-}
-.studio .controls::before {
-    content: ""; position: absolute; inset: -65px -112px;
-    z-index: -1; pointer-events: none;
-    background: radial-gradient(ellipse, #fffaf8 5%, #fffaf8d9 32%, transparent 70%);
-}
-.studio .controls { bottom: 22px; left: 50%; transform: translateX(-50%) }
 @media (hover:hover) {
     .controls button:hover svg { transform: translateX(5px) }
 }
@@ -144,9 +134,6 @@ nav a[aria-current]::after, nav a:hover::after { transform: scaleX(1) }
     .controls { --rail: 44px; gap: 7px; font-size: 13px }
     .controls button { width: 44px; height: 44px }
     .controls button svg { width: 32px }
-}
-@media (max-width:740px) {
-    .studio .controls { bottom: 12px }
 }
 
 .stats { display: grid; grid-template-columns: repeat(3, 1fr); padding: clamp(32px,3vw,52px) 0 }
@@ -478,7 +465,7 @@ nav a[aria-current]::after, nav a:hover::after { transform: scaleX(1) }
     header.inline-booking:not(.menu-open) .bar:not(:has(.btn:focus)) .brand::before { opacity: 1 }
 }
 @media (prefers-reduced-motion: no-preference) {
-    .stories [data-slide], .studio-images [data-slide] { animation: enter .4s var(--ease) both }
+    .stories [data-slide] { animation: enter .4s var(--ease) both }
 }
 
 /* Портрет и принципы работы */

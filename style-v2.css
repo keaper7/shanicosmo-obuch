@@ -75,10 +75,22 @@ details[open] summary { color: var(--plum) }
 .product { overflow-wrap: anywhere }
 .price-note { margin-top: 14px; font-size: .9em }
 .sub-heading { font: 700 1em/1.55 manrope,sans-serif; margin-top: 24px; letter-spacing: 0 }
-.practice .wrap { display: grid; grid-template-columns: repeat(2,1fr); gap: 5vw }
-.practice article { display: flex; gap: 28px; align-items: center }
-.practice h2 { font: 600 clamp(21px,1.63vw,29px)/1.24 manrope,sans-serif; letter-spacing: -.025em; margin-bottom: 14px }
-.practice img { width: 36%; aspect-ratio: 3/4; object-position: center 24% }
+.practice article {
+    display: grid;
+    grid-template-columns: minmax(0, .85fr) minmax(0, 1fr);
+    gap: clamp(32px, 7vw, 115px);
+    align-items: center;
+    max-width: 1000px;
+    margin-inline: auto;
+}
+.practice article h2 { font-size: clamp(32px, 4vw, 60px); margin-bottom: 18px }
+.practice p { max-width: 40ch }
+.practice img {
+    width: 100%;
+    aspect-ratio: 1.14;
+    object-position: center 12%;
+    border-radius: 12px 24% 12px 12px;
+}
 .faq { display: grid; grid-template-columns: 1fr 1.8fr; gap: 5vw }
 .faq summary { font: 600 clamp(17px,1.38vw,22px)/1.5 manrope,sans-serif; letter-spacing: -.015em }
 .faq p { padding: 0 40px 24px 0 }
@@ -103,9 +115,6 @@ details[open] summary { color: var(--plum) }
 .closing p { margin-block: 18px 26px }
 
 @media (max-width:1100px) {
-    .practice article { display: block }
-    .practice img { width: 100%; aspect-ratio: 1.18; margin-bottom: 28px }
-
     .contact h1, .about h1 { font-size: clamp(46px,6.2vw,66px) }
 }
 @media (max-width:920px) {
@@ -116,7 +125,7 @@ details[open] summary { color: var(--plum) }
 }
 @media (max-width:740px) {
     .about, .contact { padding-top: 36px }
-    .about, .contact, .practice .wrap { grid-template-columns: minmax(0,1fr) }
+    .about, .contact { grid-template-columns: minmax(0,1fr) }
     .about .portrait { position: relative; top: auto }
     .about h1, .contact h1 { font-size: clamp(40px,11vw,56px); margin-bottom: 16px }
     .education img { display: none }
@@ -132,8 +141,8 @@ details[open] summary { color: var(--plum) }
     .price-list li { font-size: 14px; gap: 12px; padding-block: 12px }
     .faq summary { font-size: 16px }
     .faq p { padding-right: 0 }
-    .practice .wrap { gap: 36px }
-    .practice img { margin-bottom: 21px }
+    .practice article { gap: 24px; grid-template-columns: minmax(0,1fr) }
+    .practice article h2 { font-size: clamp(27px, 8vw, 39px); margin-bottom: 12px }
 }
 @media (max-width:360px) {
     summary { font-size: 16px }
@@ -172,9 +181,32 @@ details[open] summary { color: var(--plum) }
 }
 
 /* Запись */
-.studio { position: relative; isolation: isolate }
-.studio-images { touch-action: pan-y pinch-zoom }
-.studio-images img { width: 100%; aspect-ratio: .79; object-position: center 64% }
+.visit-note {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: grid;
+    align-content: end;
+    justify-items: start;
+    gap: 12px;
+    min-height: clamp(290px, 31vw, 424px);
+    padding: clamp(26px, 4.2vw, 58px);
+    border: 1px solid #d5bac27d;
+    border-radius: 12px 52px 12px 12px;
+    background: radial-gradient(ellipse at 86% 12%, #edcfd3, transparent 70%), #f8edeb;
+}
+.visit-note::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: url(monogram.svg) right 13% top 15% / auto 60% no-repeat;
+    opacity: .14;
+}
+.visit-note h2 { font-size: clamp(29px, 3.2vw, 50px) }
+.visit-note p { max-width: 33ch }
+.visit-note .text-link { color: var(--plum) }
 .contact:has(.draft:not([hidden])) { align-items: start }
 .draft { padding: 20px; background: var(--tint); border-left: 2px solid #aa869e; margin-top: 20px }
 .draft-head { display: flex; justify-content: space-between; gap: 14px; font-size: 13px; font-weight: 700 }
@@ -193,10 +225,9 @@ details[open] summary { color: var(--plum) }
     background: url(monogram.svg) 8% 50% / auto 128% no-repeat;
     opacity: .42; z-index: -1;
 }
-@media (max-width:920px) {
-    .studio-images img { aspect-ratio: .67 }
-}
 @media (max-width:740px) {
+    .visit-note { min-height: 0; gap: 9px; border-top-right-radius: 36px }
+    .visit-note::before { background-size: auto 70%; background-position: right 6% center; opacity: .09 }
     .contact .draft { padding: 14px }
     .draft + #booking { margin-top: 18px }
     .draft p { font-size: 14px }
@@ -236,22 +267,10 @@ details[open] summary { color: var(--plum) }
     border-radius: 50%; border: 1px solid #b6847580; transform: rotate(3deg);
 }
 .education img { width: min(100%,430px); aspect-ratio: 1.16; object-position: center 13%; border-radius: 9px 36% 9px 9px }
-.studio { display: block; overflow: hidden; border-radius: 48% 48% 12px 12px / 36% 36% 12px 12px }
-.studio-images { position: relative }
-.practice img { border-radius: 42% 42% 9px 9px / 31% 31% 9px 9px; object-position: center 28% }
-@media (max-width:1100px) {
-    .practice article:first-child img { object-position: center 9% }
-}
 @media (max-width:740px) {
     .about .portrait { width: min(94%, 370px); margin: 8px auto 12px }
     .about .portrait::after { transform: none }
     .about .portrait img { aspect-ratio: 1.05; object-position: center 22% }
-    .studio { border-radius: 44% 44% 9px 9px / 34% 34% 9px 9px }
-    .studio-images img { aspect-ratio: .98 }
-    .practice article { display: grid; align-items: center; grid-template-columns: minmax(0, .8fr) 1.25fr; gap: 20px }
-    .practice img { margin: 0; aspect-ratio: .73 }
-    .practice article h2 { font-size: clamp(21px,5vw,25px); margin-bottom: 10px }
-    .practice p { font-size: 14px }
 }
 
 /* Прайс */

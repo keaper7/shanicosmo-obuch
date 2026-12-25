@@ -373,8 +373,8 @@ if (draft) {
         ['lipolytics', 'Липолитики'],
         ['aesthetics', 'Эстетическая косметология']
     ]);
-    const messengers = [...document.querySelectorAll('#booking a')].filter(a =>
-        ['wa.me', 't.me'].includes(a.hostname)).map(a => ({ a, original: a.href }));
+    const telegram = document.querySelector('#booking a[aria-label="Telegram"]');
+    const telegramHref = telegram.href;
     const copy = draft.querySelector('.copy');
     const message = draft.querySelector('p');
     const status = draft.querySelector('[role=status]');
@@ -391,11 +391,9 @@ if (draft) {
         message.textContent = title
             ? 'Здравствуйте! Подскажите, пожалуйста, когда можно записаться к Лиане по направлению «' + description + '»?' : '';
         draft.querySelector('a').href = title ? 'services.html#' + (topic?.parent || id) + (zoneName ? '/' + area : '') : 'services.html';
-        for (const { a, original } of messengers) {
-            const url = new URL(original);
-            if (title) url.searchParams.set('text', message.textContent);
-            a.href = url.href;
-        }
+        const telegramUrl = new URL(telegramHref);
+        if (title) telegramUrl.searchParams.set('text', message.textContent);
+        telegram.href = telegramUrl.href;
         status.textContent = '';
     }
     document.querySelector('.bar a[href="#booking"]').addEventListener('click', event => {
