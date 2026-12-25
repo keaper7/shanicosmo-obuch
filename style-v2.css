@@ -91,9 +91,23 @@ details[open] summary { color: var(--plum) }
     object-position: center 12%;
     border-radius: 12px 24% 12px 12px;
 }
-.faq { display: grid; grid-template-columns: 1fr 1.8fr; gap: 5vw }
-.faq summary { font: 600 clamp(17px,1.38vw,22px)/1.5 manrope,sans-serif; letter-spacing: -.015em }
-.faq p { padding: 0 40px 24px 0 }
+.faq {
+    --faq-inset: clamp(12px,1.7vw,22px);
+    max-width: 860px;
+    display: grid;
+    grid-template-columns: minmax(0,1fr);
+    gap: clamp(20px,3vw,38px);
+    padding-block: clamp(38px,5vw,74px);
+}
+.faq h2 { margin-inline: auto; font-size: clamp(32px,4.05vw,58px); text-align: center }
+.faq summary {
+    min-height: 54px;
+    padding: clamp(14px,1.45vw,22px) var(--faq-inset);
+    font: 600 clamp(17px,1.38vw,22px)/1.45 manrope,sans-serif;
+    letter-spacing: -.015em;
+}
+.faq details[open] { background: #f9eeed }
+.faq p { max-width: 76ch; padding: 0 var(--faq-inset) 20px }
 
 /* Запись */
 .contact { grid-template-columns: 1.04fr 1fr }
@@ -120,7 +134,6 @@ details[open] summary { color: var(--plum) }
 @media (max-width:920px) {
     .about { align-items: start; gap: 32px; grid-template-columns: .8fr 1.2fr }
     .about .portrait { position: sticky; top: 105px }
-    .faq { grid-template-columns: 1fr }
     .contact { gap: 30px; grid-template-columns: 1.2fr 1fr }
 }
 @media (max-width:740px) {
@@ -140,7 +153,6 @@ details[open] summary { color: var(--plum) }
     summary::after { width: 31px; height: 31px }
     .price-list li { font-size: 14px; gap: 12px; padding-block: 12px }
     .faq summary { font-size: 16px }
-    .faq p { padding-right: 0 }
     .practice article { gap: 24px; grid-template-columns: minmax(0,1fr) }
     .practice article h2 { font-size: clamp(27px, 8vw, 39px); margin-bottom: 12px }
 }
@@ -207,13 +219,6 @@ details[open] summary { color: var(--plum) }
 .visit-note h2 { font-size: clamp(29px, 3.2vw, 50px) }
 .visit-note p { max-width: 33ch }
 .visit-note .text-link { color: var(--plum) }
-.contact:has(.draft:not([hidden])) { align-items: start }
-.draft { padding: 20px; background: var(--tint); border-left: 2px solid #aa869e; margin-top: 20px }
-.draft-head { display: flex; justify-content: space-between; gap: 14px; font-size: 13px; font-weight: 700 }
-.draft-head a, .copy { color: var(--plum); text-decoration: underline; text-underline-offset: 4px }
-.draft p { margin: 10px 0; font-size: 15px; color: var(--ink) }
-.copy { padding: 5px 0; font-size: 14px; font-weight: 650 }
-.draft [role=status] { font-size: 13px; margin-left: 8px; color: var(--muted) }
 .contact + .closing {
     position: relative; isolation: isolate; overflow: hidden;
     background: #332535;
@@ -228,12 +233,6 @@ details[open] summary { color: var(--plum) }
 @media (max-width:740px) {
     .visit-note { min-height: 0; gap: 9px; border-top-right-radius: 36px }
     .visit-note::before { background-size: auto 70%; background-position: right 6% center; opacity: .09 }
-    .contact .draft { padding: 14px }
-    .draft + #booking { margin-top: 18px }
-    .draft p { font-size: 14px }
-    .draft-head { font-size: 12px; align-items: baseline }
-    .draft-head a { padding-block: 8px; margin-block: -8px }
-    .draft:not([hidden]) + #booking a { padding-block: 13px; font-size: 20px }
 }
 .about h1 { font-size: clamp(49px, 4.8vw, 78px) }
 .about h1 em { display: block }

@@ -1,5 +1,10 @@
 'use strict';
 
+// Скрываем меню сохранения только на фотографиях с отключённым перетаскиванием.
+document.addEventListener('contextmenu', event => {
+    if (event.target.matches('img[draggable="false"]')) event.preventDefault();
+});
+
 // Открытое меню не перекрывает страницу после перехода или смены ориентации.
 const toggle = document.querySelector('.menu-toggle');
 const menu = document.querySelector('#menu');
@@ -172,18 +177,18 @@ document.querySelectorAll('.catalog summary, .faq summary').forEach(summary => {
 motionAllowed.addEventListener('change', finishFolds);
 window.addEventListener('pagehide', finishFolds);
 
-// В ссылках сохраняется только выбранная зона из прайса. Текст поиска остаётся на странице.
+// Зоны для фильтрации прайса.
 const zones = new Map([
     ['face', 'Лицо'], ['forehead', 'Лоб'], ['brows', 'Межбровье'], ['eyes', 'Вокруг глаз'],
     ['nose', 'Нос'], ['lips', 'Губы'], ['chin', 'Подбородок'], ['neck', 'Шея'],
     ['scalp', 'Кожа головы'], ['underarms', 'Подмышки'], ['palms', 'Ладони'], ['feet', 'Стопы']
 ]);
 
-// В адресе передаём только известные ключи, без текста из строки поиска.
-const topics = new Map([
-    ['cleaning', { parent: 'aesthetics', title: 'Чистка лица' }],
-    ['peeling', { parent: 'aesthetics', title: 'Пилинги' }],
-    ['forehead', { parent: 'botulinum', title: 'Ботулинотерапия лба' }]
+// Названия процедур также участвуют в поиске по прайсу.
+const topicNames = new Map([
+    ['cleaning', 'Чистка лица'],
+    ['peeling', 'Пилинги'],
+    ['forehead', 'Ботулинотерапия лба']
 ]);
 
 // Список и диапазон цен берутся из одной и той же разметки.
@@ -266,11 +271,11 @@ if (catalog) {
             const cost = Number(row.querySelector('.price').textContent.replace(/\D/g, ''));
             const topic = row.closest('[data-topic]')?.dataset.topic;
             const areas = row.closest('[data-zone]')?.dataset.zone.split(' ') || [];
-            const text = normalize([name, group, product, topics.get(topic)?.title,
+            const text = normalize([name, group, product, topicNames.get(topic),
                 ...areas.map(id => zones.get(id))].join(' '));
-            return { row, cost, text, topic, areas };
+            return { row, cost, text, areas };
         });
-        return { item, range, rows, link: item.querySelector('.options .btn') };
+        return { item, range, rows };
     });
 
     const togglePrices = catalog.querySelector('.toggle-prices');
@@ -315,13 +320,9 @@ if (catalog) {
         for (const category of categories) {
             const { item, rows, range } = category;
             const costs = [];
-            const matches = new Set();
-            for (const { row, text, cost, topic, areas } of rows) {
+            for (const { row, text, cost, areas } of rows) {
                 row.hidden = Boolean(zone && !areas.includes(zone)) || !words.every(word => text.includes(word));
-                if (!row.hidden) {
-                    costs.push(cost);
-                    matches.add(topic);
-                }
+                if (!row.hidden) costs.push(cost);
             }
             for (const group of item.querySelectorAll('.sub-group')) {
                 group.hidden = !group.querySelector('li:not([hidden])');
@@ -330,9 +331,6 @@ if (catalog) {
             if (filtering) item.open = !item.hidden;
             else if (previouslyOpen) item.open = previouslyOpen.includes(category);
             if (!costs.length) continue;
-            const [topic] = matches;
-            const id = filtering && matches.size === 1 && topics.has(topic) ? topic : item.id;
-            category.link.href = 'contacts.html#' + id + (zone ? '/' + zone : '');
             const min = Math.min(...costs);
             const max = Math.max(...costs);
             range.textContent = min === max ? money.format(min) + ' ₽'
@@ -340,8 +338,6 @@ if (catalog) {
             count += costs.length;
         }
         syncPrices();
-        const visible = visibleCategories();
-        headerAction.href = filtering && visible.length === 1 ? visible[0].link.href : 'contacts.html';
         if (!filtering) previouslyOpen = null;
         resetSearch.hidden = !filtering || (count > 0 && !(query && zone));
         status.textContent = count ? 'Найдено позиций — ' + count
@@ -386,62 +382,6 @@ if (catalog) {
     window.addEventListener('hashchange', openCategory);
     if (location.hash) document.fonts.ready.then(openCategory);
     window.addEventListener('pageshow', filter);
-}
-
-// Принимаем только идентификаторы разделов прайса. Ничего не сохраняем.
-const draft = document.querySelector('.draft');
-if (draft) {
-    const titles = new Map([
-        ['lips', 'Контурная пластика губ'],
-        ['filler', 'Расщепление / выведение филлера'],
-        ['botulinum', 'Ботулинотерапия'],
-        ['biorevitalization', 'Биоревитализация и мезотерапия'],
-        ['hair', 'Волосистая часть головы'],
-        ['collagen', 'Коллагенотерапия'],
-        ['lipolytics', 'Липолитики'],
-        ['aesthetics', 'Эстетическая косметология']
-    ]);
-    const telegram = document.querySelector('#booking a[aria-label="Telegram"]');
-    const telegramHref = telegram.href;
-    const copy = draft.querySelector('.copy');
-    const message = draft.querySelector('p');
-    const status = draft.querySelector('[role=status]');
-    const intro = document.querySelector('.contact .lead');
-    function updateDraft() {
-        const [id, area] = location.hash.slice(1).split('/');
-        const zoneName = zones.get(area);
-        const topic = topics.get(id);
-        const title = topic?.title || titles.get(id);
-        const description = zoneName && !['lips', 'hair', 'forehead', 'cleaning'].includes(id)
-            ? title + ' — ' + zoneName.toLowerCase() : title;
-        draft.hidden = !title;
-        intro.hidden = Boolean(title);
-        message.textContent = title
-            ? 'Здравствуйте! Подскажите, пожалуйста, когда можно записаться к Лиане по направлению «' + description + '»?' : '';
-        draft.querySelector('a').href = title ? 'services.html#' + (topic?.parent || id) + (zoneName ? '/' + area : '') : 'services.html';
-        const telegramUrl = new URL(telegramHref);
-        if (title) telegramUrl.searchParams.set('text', message.textContent);
-        telegram.href = telegramUrl.href;
-        status.textContent = '';
-    }
-    document.querySelector('.bar a[href="#booking"]').addEventListener('click', event => {
-        if (draft.hidden || event.metaKey || event.ctrlKey || event.shiftKey) return;
-        event.preventDefault();
-        const booking = document.querySelector('#booking');
-        booking.scrollIntoView({ block: 'start' });
-        booking.querySelector('a').focus({ preventScroll: true });
-    });
-    copy.hidden = !navigator.clipboard?.writeText;
-    copy.addEventListener('click', async () => {
-        try {
-            await navigator.clipboard.writeText(message.textContent);
-            status.textContent = 'Скопировано';
-        } catch {
-            status.textContent = 'Выделите текст и скопируйте вручную.';
-        }
-    });
-    window.addEventListener('hashchange', updateDraft);
-    updateDraft();
 }
 
 // Рукописное имя раскрывается один раз, когда портрет появляется в кадре.

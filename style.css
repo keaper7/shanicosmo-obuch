@@ -32,6 +32,7 @@ a { color: inherit; text-decoration: none }
 button, input { color: inherit; font: inherit; border: 0; background: none; padding: 0 }
 button, summary { cursor: pointer }
 img { display: block; max-width: 100%; object-fit: cover; height: auto }
+img[draggable="false"] { -webkit-touch-callout: none }
 h1,h2,h3,p,blockquote,figure,ol,ul { margin: 0 }
 h1,h2,h3 { font: 400 1em/1.15 var(--serif); letter-spacing: -.035em; text-wrap: balance }
 h1 { font-size: clamp(54px, 5.85vw, 96px) }
@@ -198,7 +199,13 @@ nav a[aria-current]::after, nav a:hover::after { transform: scaleX(1) }
 .stories blockquote { font: 400 clamp(20px, 1.6vw, 26px)/1.55 var(--serif); letter-spacing: -.015em }
 .stories figcaption { margin-top: 24px; font-weight: 700 }
 .stories figcaption span { display: block; font-size: 14px; font-weight: 500; color: var(--muted) }
-.reviews:has(.controls:not([hidden])) figure { border: none }
+/* Слайды занимают одну ячейку, её высоту задаёт самый длинный отзыв. */
+.reviews:has(.controls:not([hidden])) .stories { width: min(100%, 800px); grid-template-columns: minmax(0,1fr) }
+.reviews:has(.controls:not([hidden])) .stories figure { grid-area: 1 / 1; border: 0 }
+.reviews:has(.controls:not([hidden])) .stories figure[hidden] {
+    display: block !important;
+    visibility: hidden;
+}
 .reviews:has(.controls:not([hidden])) { display: flex; flex-direction: column; align-items: center }
 .reviews h2 { order: 0 }
 .reviews .controls { margin-top: 24px }
@@ -236,13 +243,38 @@ nav a[aria-current]::after, nav a:hover::after { transform: scaleX(1) }
 .trust .btn:focus-visible { outline-color: white }
 
 /* Подвал */
-.footer-main, .copyright { display: flex; align-items: center; justify-content: space-between; gap: 26px }
-.footer-main { padding: 60px 0; border-top: 1px solid var(--line) }
-.footer-main p { max-width: 37ch; margin-top: 16px; font-size: 14px }
+.copyright { display: flex; align-items: center; justify-content: space-between; gap: 26px }
+.footer-main {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) minmax(125px,.46fr) minmax(270px,.88fr);
+    gap: clamp(24px,4vw,64px);
+    align-items: start;
+    padding-block: clamp(32px,3.8vw,60px);
+    border-top: 1px solid var(--line);
+}
+.footer-main p { max-width: 37ch; margin-top: 14px; font-size: 14px }
+.footer-main nav { display: grid; justify-items: start; gap: 0; align-content: start }
+.footer-main nav a { min-height: 41px; padding-block: 9px }
+.footer-main h2 {
+    color: var(--ink);
+    font: 650 17px/1.35 manrope, sans-serif;
+    letter-spacing: normal;
+    text-wrap: pretty;
+}
+.footer-main .footer-kicker { margin: 0 0 7px }
+.footer-contact {
+    padding: clamp(18px,2.1vw,30px);
+    border: 1px solid #9a516926;
+    border-radius: 12px 32px 12px 12px;
+    background: #faefee;
+}
+.footer-contact p { margin: 8px 0 16px }
+.footer-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px }
 .socials { display: flex; gap: 10px }
 .socials a { display: grid; place-items: center; border: 1px solid var(--line); border-radius: 50%; width: 46px; height: 46px }
 .copyright { padding: 24px 0; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted) }
-.copyright a:hover { text-decoration: underline }
+.copyright a { font-size: 13px }
+.copyright a:hover { text-decoration: underline; text-underline-offset: .2em }
 
 @media (hover:hover) {
     .treatment:hover svg:last-child, #booking a:hover svg:last-child { transform: translate(2px,-2px) }
@@ -257,7 +289,6 @@ nav a[aria-current]::after, nav a:hover::after { transform: scaleX(1) }
 }
 @media (max-width:1100px) {
     :root { --margin: 4vw }
-    .footer-main nav { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px }
     .actions { gap: 20px }
     .stats p { gap: 12px; font-size: 13px }
 }
@@ -340,9 +371,6 @@ nav a[aria-current]::after, nav a:hover::after { transform: scaleX(1) }
     .columns div { position: relative; padding: 20px 0 0 38px }
     .columns span { position: absolute; top: 23px; left: 0; font-size: 14px }
     .columns p { margin-top: 6px }
-    .footer-main { flex-direction: column; text-align: center; padding: 40px 0 }
-    .footer-main .brand { font-size: 24px }
-    .footer-main nav { gap: 0 16px }
     .copyright { flex-direction: column; gap: 7px; padding: 18px 0; font-size: 12px }
     .to-top { bottom: 12px; right: 10px; width: 40px; height: 40px }
 }
@@ -550,7 +578,10 @@ nav a[aria-current]::after, nav a:hover::after { transform: scaleX(1) }
     }
 }
 @media (prefers-reduced-motion: no-preference) {
-    .stories [data-slide] { animation: enter .4s var(--ease) both }
+    .reviews:has(.controls:not([hidden])) .stories [data-slide]:not([hidden]) {
+        animation: review-in .24s var(--ease) both;
+    }
+    @keyframes review-in { from { opacity: .25 } }
 }
 
 /* Портрет и принципы работы */
@@ -673,7 +704,6 @@ a[aria-describedby="instagram-note"] sup { font: 650 14px/1 manrope, sans-serif;
 .network-note { color: var(--muted); font-size: 13px; line-height: 1.55; padding-bottom: 22px }
 @media (max-width:740px) {
     .network-note { text-align: center; font-size: 12px; text-wrap: balance; padding-inline: 8px }
-    .footer-main { padding-bottom: 24px }
 }
 
 /* Акцентный курсив и крупный заголовок */
@@ -874,8 +904,17 @@ h1 em, h2 em {
 }
 .controls b { min-width: .8em; font-variant-numeric: lining-nums }
 .controls > span { font-variant-numeric: lining-nums }
-.footer-main { padding-block: clamp(33px,4.2vw,68px) }
-.footer-main .brand { font-size: clamp(25px,2.2vw,37px) }
+.footer-main .brand { font-size: clamp(23px,2.2vw,35px) }
+@media (741px <= width <= 920px) {
+    .footer-main { grid-template-columns: minmax(0,1fr) minmax(270px,.85fr); gap: 24px }
+    .footer-contact { grid-area: 1 / 2 / span 2 }
+}
+@media (max-width:740px) {
+    .footer-main { grid-template-columns: minmax(0,1fr); gap: 22px; padding-block: 30px }
+    .footer-main nav { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 0 14px }
+    .footer-main .footer-kicker { grid-column: 1 / -1 }
+    .footer-contact { border-top-right-radius: 25px }
+}
 .network-note { font-size: 12px; line-height: 1.6; padding: 0 0 22px; color: #72616a }
 .copyright { padding-block: 22px 10px }
 @media (max-width:740px) {
