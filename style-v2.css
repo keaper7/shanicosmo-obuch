@@ -1,5 +1,5 @@
 /* Внутренние страницы */
-.about, .contact { padding-top: clamp(54px, 5vw, 90px) }
+.about, .contact { padding-top: clamp(44px, 4.3vw, 74px) }
 .about .portrait {
     position: relative;
 }
@@ -189,7 +189,7 @@ details[open] summary { color: var(--plum) }
     align-content: end;
     justify-items: start;
     gap: 12px;
-    min-height: clamp(290px, 31vw, 424px);
+    min-height: clamp(270px, 28vw, 384px);
     padding: clamp(26px, 4.2vw, 58px);
     border: 1px solid #d5bac27d;
     border-radius: 12px 52px 12px 12px;
@@ -285,10 +285,10 @@ details[open] summary { color: var(--plum) }
     mask-image: linear-gradient(90deg, black 34%, transparent min(76%,1200px));
 }
 .catalog-heading, .catalog { max-width: 1100px }
-.catalog-heading { padding-block: clamp(52px,6.6vw,112px) }
+.catalog-heading { padding-block: clamp(38px,4.9vw,82px) }
 .catalog-heading h1 { font-size: clamp(64px,6.75vw,108px); letter-spacing: -.05em; margin: 0 }
 .catalog-heading .label { margin-bottom: 18px }
-.catalog { padding-top: clamp(32px,3.8vw,60px) }
+.catalog { padding-top: clamp(24px,3vw,44px) }
 .catalog .search { border-radius: 100px; padding-inline: 24px; gap: 12px; margin-bottom: 15px }
 .catalog .search input { height: 58px }
 .suggestions { gap: 10px; margin-bottom: 32px }
@@ -349,12 +349,12 @@ details[open] summary { color: var(--plum) }
     .range { font-size: 15px }
 }
 @media (max-width:740px) {
-    .catalog-heading { padding-block: 36px 40px }
+    .catalog-heading { padding-block: 29px 34px }
     .catalog-heading h1 { font-size: clamp(45px,11.4vw,70px); line-height: 1.04 }
     .catalog-heading h1 span { display: block; margin-left: .55em }
     .catalog-hero::before { background-size: auto 118%; mask-image: linear-gradient(90deg, black, transparent 62%) }
     .catalog-heading .label { margin-bottom: 13px }
-    .catalog { padding-top: 24px }
+    .catalog { padding-top: 20px }
     .catalog .search { padding-inline: 16px; margin-bottom: 12px; gap: 9px }
     .catalog .search input { height: 50px }
     .suggestions { margin-bottom: 20px; gap: 6px }
@@ -387,7 +387,7 @@ details[open] summary { color: var(--plum) }
     background: url(atelier/peony.webp) left center / auto 100% no-repeat;
     mask-image: radial-gradient(ellipse 52% 80% at 2% 55%, #0009, transparent);
 }
-.about { padding-block: clamp(58px,6vw,114px) }
+.about { padding-block: clamp(48px,5.1vw,94px) }
 .about h1, .contact h1 { font-size: clamp(52px,5.65vw,94px); line-height: 1.08 }
 .about h1 em { display: block; margin-top: .06em }
 .about .portrait img { box-shadow: 0 14px 36px -24px #4e25377d }
@@ -415,6 +415,7 @@ details[open] summary { color: var(--plum) }
     background: url(atelier/peony.webp) left 46% / cover no-repeat;
     opacity: .7; mix-blend-mode: soft-light;
 }
+.contact + .closing { padding-block: clamp(38px, 5.2vw, 86px) }
 .contact + .closing h2 { font-size: clamp(45px,5.2vw,86px) }
 .invitation h2 { font-size: clamp(43px,4.3vw,74px); line-height: 1.14 }
 .invitation p { max-width: 44ch; text-wrap: balance }
@@ -434,7 +435,7 @@ details[open] summary { color: var(--plum) }
     .education li::before, .education li:not(:last-child)::after { top: 32px }
 }
 @media (max-width:740px) {
-    .about { padding-block: 36px 54px }
+    .about { padding-block: 36px 48px }
     .about h1, .contact h1 { font-size: clamp(41px,11vw,62px); margin-bottom: 25px }
     .about .portrait { width: min(81%,350px) }
     .about .label { margin-bottom: 20px }

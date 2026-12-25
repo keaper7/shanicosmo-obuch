@@ -33,6 +33,7 @@ mobile.addEventListener('change', observeBooking);
 function setMenu(open) {
     menu.classList.toggle('open', open);
     header.classList.toggle('menu-open', open);
+    if (open) header.classList.remove('is-away');
     toggle.setAttribute('aria-expanded', String(open));
     toggle.setAttribute('aria-label', open ? 'Закрыть меню' : 'Открыть меню');
 }
@@ -60,17 +61,44 @@ window.addEventListener('pageshow', () => setMenu(false));
 
 const topLink = document.querySelector('.to-top');
 let lastTop = 0;
-function updateTopLink() {
+let headerTop = Math.max(0, scrollY);
+let headerTravel = 0;
+let scrollFrame = 0;
+
+function updateScrollControls() {
+    scrollFrame = 0;
+    const top = Math.max(0, scrollY);
+    const delta = top - headerTop;
+    headerTop = top;
+    header.classList.toggle('is-scrolled', top > 12);
+
+    if (top < 96 || header.classList.contains('menu-open')) {
+        headerTravel = 0;
+        header.classList.remove('is-away');
+    } else if (delta) {
+        // Небольшие колебания прокрутки не должны переключать шапку.
+        headerTravel = Math.sign(delta) === Math.sign(headerTravel) ? headerTravel + delta : delta;
+        if (headerTravel >= 16) header.classList.add('is-away');
+        if (headerTravel <= -10) header.classList.remove('is-away');
+    }
+
     // Не перекрываем цены и кнопки, пока посетитель листает вниз.
-    const top = window.scrollY;
-    if (top < window.innerHeight * 1.15) topLink.hidden = true;
+    if (top < innerHeight * 1.15) topLink.hidden = true;
     else if (!mobile.matches) topLink.hidden = false;
     else if (Math.abs(top - lastTop) < 8) return;
     else topLink.hidden = top > lastTop;
     lastTop = top;
 }
-window.addEventListener('scroll', updateTopLink, { passive: true });
-updateTopLink();
+window.addEventListener('scroll', () => {
+    if (!scrollFrame) scrollFrame = requestAnimationFrame(updateScrollControls);
+}, { passive: true });
+window.addEventListener('pageshow', () => {
+    headerTop = Math.max(0, scrollY);
+    headerTravel = 0;
+    header.classList.remove('is-away');
+    updateScrollControls();
+});
+updateScrollControls();
 
 // Никакой автопрокрутки во время чтения отзыва.
 document.querySelectorAll('[data-carousel]').forEach(section => {

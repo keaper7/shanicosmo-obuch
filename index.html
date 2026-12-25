@@ -5,29 +5,30 @@
     <title>Лиана Шанибова — врач-косметолог</title>
     <meta name="description" content="Лиана Шанибова — врач-косметолог, дерматолог. Ботулинотерапия, контурная пластика губ, биоревитализация, эстетическая косметология. Естественный подход и сертифицированные препараты премиум-класса.">
     <link rel="canonical" href="https://lianashanibova.ru/">
-    <link rel="icon" href="favicon.ico" sizes="any">
-    <link rel="icon" type="image/png" sizes="48x48" href="img/favicon-48.png?v=3">
-    <link rel="icon" type="image/png" sizes="96x96" href="img/favicon-96.png?v=3">
-    <link rel="icon" type="image/svg+xml" href="monogram.svg">
-    <link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=3">
+    <link rel="icon" href="favicon.ico?v=5" sizes="16x16 32x32 48x48">
+    <link rel="icon" type="image/png" sizes="48x48" href="img/favicon-48.png?v=5">
+    <link rel="icon" type="image/png" sizes="96x96" href="img/favicon-96.png?v=5">
+    <link rel="icon" type="image/svg+xml" sizes="any" href="img/favicon.svg?v=5">
+    <link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=5">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta property="og:locale" content="ru_RU">
     <meta property="og:type" content="website">
     <meta property="og:title" content="Лиана Шанибова — врач-косметолог">
     <meta property="og:description" content="Лиана Шанибова — врач-косметолог, дерматолог. Ботулинотерапия, контурная пластика губ, биоревитализация, эстетическая косметология. Естественный подход и сертифицированные препараты премиум-класса.">
     <meta property="og:url" content="https://lianashanibova.ru/">
-    <meta property="og:image" content="https://lianashanibova.ru/img/img-5.jpeg">
+    <meta property="og:image" content="https://lianashanibova.ru/img/img-5.jpeg?v=2">
     <meta name="theme-color" content="#fcfaf9">
-    <link rel="preload" as="image" href="img/img-5.jpeg" fetchpriority="high">
+    <link rel="preload" as="image" href="img/img-5.jpeg?v=2" media="(width > 740px)" fetchpriority="high">
+    <link rel="preload" as="image" type="image/webp" media="(max-width: 740px)" imagesrcset="img/hero-liana-480.webp 480w, img/hero-liana-640.webp 640w, img/hero-liana-853.webp 853w" imagesizes="(min-width: 540px) and (orientation: landscape) 54vw, 100vw" fetchpriority="high">
     <link rel="preload" href="fonts/prata-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="fonts/manrope-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="atelier/cormorant-garamond-italic-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="fonts/fonts.css">
-    <link rel="stylesheet" href="style.css?v=11">
-    <link rel="stylesheet" href="style-v2.css?v=10">
-    <script defer src="script.js?v=10"></script>
+    <link rel="stylesheet" href="style.css?v=15">
+    <link rel="stylesheet" href="style-v2.css?v=11">
+    <script defer src="script.js?v=11"></script>
 </head>
-<body id="top">
+<body id="top" class="home">
     <div class="welcome" aria-hidden="true" hidden>
         <span>Лиана Шанибова</span>
     </div>
@@ -60,6 +61,7 @@
     <a class="skip" href="#content">Перейти к содержанию</a>
     <header>
         <div class="wrap bar">
+            <button type="button" class="menu-toggle" aria-label="Открыть меню" aria-controls="menu" aria-expanded="false" hidden></button>
             <a class="brand" href="index.html">Лиана Шанибова<span>Врач-косметолог · Дерматолог</span></a>
             <nav id="menu" aria-label="Разделы сайта">
                 <a href="index.html" aria-current="page">Главная</a>
@@ -68,18 +70,15 @@
                 <a href="contacts.html">Контакты</a>
             </nav>
             <a class="btn small" href="contacts.html">Записаться<span class="btn-mark"><svg class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M1.9 21.6C8.6 17.7 14.5 11.6 18.2 5.2C15.3 6.7 11.9 7 8.6 6.1Q8 5.8 8.7 5.6C13 5.8 16.7 4.6 20.3 2.4Q21.7 1.6 21.3 3.2C20.3 6.9 20.3 10.4 21.1 14.1Q21.1 14.9 20.6 14.3C19.2 11.7 18.7 8.9 19.1 6.4C15.3 13.1 8.6 19.6 2.1 22Q1.5 22.1 1.9 21.6Z"/></svg></span></a>
-            <button type="button" class="menu-toggle" aria-label="Открыть меню" aria-controls="menu" aria-expanded="false" hidden></button>
         </div>
     </header>
     <main id="content">
         <section class="hero" aria-labelledby="headline">
             <div class="portraits">
-                <img src="img/img-5.jpeg" width="853" height="1280" alt="Лиана Шанибова" fetchpriority="high">
-                <svg aria-hidden="true" width="0" height="0" class="photo-render">
-                    <filter id="detail" color-interpolation-filters="sRGB" x="0%" y="0%" width="100%" height="100%">
-                        <feConvolveMatrix order="3" kernelMatrix="0 -0.13 0 -0.13 1.52 -0.13 0 -0.13 0" divisor="1" preserveAlpha="true"/>
-                    </filter>
-                </svg>
+                <picture>
+                    <source media="(max-width: 740px)" type="image/webp" srcset="img/hero-liana-480.webp 480w, img/hero-liana-640.webp 640w, img/hero-liana-853.webp 853w" sizes="(min-width: 540px) and (orientation: landscape) 54vw, 100vw">
+                    <img src="img/img-5.jpeg?v=2" width="853" height="1280" alt="Лиана Шанибова" fetchpriority="high">
+                </picture>
             </div>
             <div class="wrap intro">
                 <p class="label">Косметология с естественным подходом</p>
